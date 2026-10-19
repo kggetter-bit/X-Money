@@ -1,0 +1,10 @@
+import {loadEnv} from 'vite';
+import {existsSync} from 'node:fs';
+const env={...loadEnv('production',process.cwd(),''),...process.env};
+const mode=process.argv[2]||'hosting';
+if(!['hosting','full'].includes(mode))throw Error('Use hosting or full');
+const required=['VITE_FIREBASE_API_KEY','VITE_FIREBASE_AUTH_DOMAIN','VITE_FIREBASE_PROJECT_ID','VITE_FIREBASE_APP_ID'];
+if(mode==='full')required.push('VITE_FIREBASE_MESSAGING_SENDER_ID','VITE_FIREBASE_STORAGE_BUCKET','VITE_FIREBASE_VAPID_KEY');
+const missing=required.filter(k=>!env[k]?.trim());
+for(const f of ['package-lock.json','functions/package-lock.json','firebase.json','firestore.rules','storage.rules'])if(!existsSync(f))missing.push(f);
+if(missing.length){console.error('ยังไม่พร้อม deploy: '+missing.join(', '));console.error('ตั้งค่า .env.local ตาม .env.example หรือ GitHub repository variables แล้วรันใหม่ ไม่มีการแสดงค่าคีย์');process.exitCode=1;}else console.log('ผ่านการตรวจไฟล์และค่าตั้งต้นเท่านั้น ยังไม่ได้ยืนยันสิทธิ์ Firebase, billing, rules, Push หรือการเชื่อมต่อจริง');

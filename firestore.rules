@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/tokens/{tokenId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['token','updatedAt','enabled'])
+        && request.resource.data.token is string && request.resource.data.token.size() < 4096
+        && request.resource.data.updatedAt is string && request.resource.data.enabled is bool;
+    }
+    match /users/{uid}/backups/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /users/{userId}/data/ledger {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['payload', 'revision', 'updatedAt'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000
+        && request.resource.data.revision == 1
+        && request.resource.data.updatedAt is string;
+      allow update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['payload', 'revision', 'updatedAt'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000
+        && request.resource.data.revision == resource.data.revision + 1
+        && request.resource.data.updatedAt is string;
+      allow delete: if false;
+    }
+  }
+}

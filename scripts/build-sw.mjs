@@ -1,0 +1,8 @@
+import {build} from 'esbuild';
+import {loadEnv} from 'vite';
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+const env={...loadEnv('production',process.cwd(),''),...process.env};
+const config={apiKey:env.VITE_FIREBASE_API_KEY||'',authDomain:env.VITE_FIREBASE_AUTH_DOMAIN||'',projectId:env.VITE_FIREBASE_PROJECT_ID||'',appId:env.VITE_FIREBASE_APP_ID||'',messagingSenderId:env.VITE_FIREBASE_MESSAGING_SENDER_ID||''};
+const assets=['/index.html','/manifest.webmanifest','/icon.svg','/icon-192.png','/icon-512.png',...(await readdir('dist/assets')).map(n=>'/assets/'+n)];
+await build({entryPoints:['src/sw.js'],outfile:'dist/firebase-messaging-sw.js',bundle:true,minify:true,format:'iife',define:{__FIREBASE_CONFIG__:JSON.stringify(config),__CACHE_NAME__:JSON.stringify('x-money-'+Date.now()),__ASSETS__:JSON.stringify(assets)}});
+const index=await readFile('dist/index.html','utf8');const jsPath=index.match(/<script type="module" crossorigin src="([^"]+)"/)[1];const cssPath=index.match(/<link rel="stylesheet" crossorigin href="([^"]+)"/)[1];const js=await readFile('dist'+jsPath,'utf8');let css=await readFile('dist'+cssPath,'utf8');for(const m of [...css.matchAll(/url\(([^)]+\.png)\)/g)]){const path=m[1].replaceAll('"','').replaceAll("'",'');const bytes=await readFile('dist'+path);css=css.replace(m[0],'url(data:image/png;base64,'+bytes.toString('base64')+')');}const standalone=index.replace(/<script type="module" crossorigin src="[^"]+"><\/script>/,()=>'<script type="module">'+js.replaceAll('</script','<\\/script')+'</script>').replace(/<link rel="stylesheet" crossorigin href="[^"]+">/,()=>'<style>'+css+'</style>').replace(/<link rel="manifest"[^>]+>/,'');await writeFile('X-Money-standalone.html',standalone);
