@@ -1,3 +1,8 @@
+> รุ่น 2.2.1 — 21 ตุลาคม 2569: ใส่ Firebase Web config ของ x-money-b1c93 เรียบร้อยใน src/firebase-config.js และ .firebaserc แล้ว ไม่ต้องกรอก config ซ้ำ ค่าจาก environment ที่ไม่ว่างจะใช้แทนค่าเริ่มต้นได้
+> ตรวจ API ตั้งค่า Authentication แล้วตอบ CONFIGURATION_NOT_FOUND จึงยังไม่ได้ทดสอบสร้างบัญชีจริง ต้องเริ่มตั้งค่า Authentication และเปิด Email/Password ใน Firebase Console ก่อน
+
+> อัปเดต 2.2.0: เพิ่ม Login / สมัครสมาชิก / รีเซ็ตรหัสผ่าน / ยืนยันอีเมล ทั้งเดโมและแอปเต็ม เริ่มตั้งค่าที่ [SETUP-LOGIN.md](SETUP-LOGIN.md) ก่อนสมัครจริง
+
 # X Money — อัปโหลดขึ้น GitHub
 
 ชุดนี้มี 2 ส่วน:

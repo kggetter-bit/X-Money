@@ -1,16 +1,32 @@
+import {firebaseEnv} from './firebase-config.js';
 import {initializeApp} from 'firebase/app';
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'firebase/auth';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,updateProfile,reload} from 'firebase/auth';
 import {getFirestore,doc,getDoc,runTransaction,onSnapshot,setDoc,deleteDoc,collection,getDocs,query,orderBy,limit} from 'firebase/firestore';
 import {getFunctions,httpsCallable} from 'firebase/functions';
 import {getStorage,ref,uploadBytes,getBlob} from 'firebase/storage';
 import {getMessaging,getToken,deleteToken,isSupported} from 'firebase/messaging';
-const env=import.meta.env;
+const env=firebaseEnv(import.meta.env);
 export const configured=Boolean(env.VITE_FIREBASE_API_KEY&&env.VITE_FIREBASE_PROJECT_ID);
 let auth,db,app,revision=0,functions,storage,tokenDoc;
 if(configured){app=initializeApp({apiKey:env.VITE_FIREBASE_API_KEY,authDomain:env.VITE_FIREBASE_AUTH_DOMAIN,projectId:env.VITE_FIREBASE_PROJECT_ID,appId:env.VITE_FIREBASE_APP_ID,messagingSenderId:env.VITE_FIREBASE_MESSAGING_SENDER_ID,storageBucket:env.VITE_FIREBASE_STORAGE_BUCKET});auth=getAuth(app);db=getFirestore(app);functions=getFunctions(app,'asia-southeast1');storage=getStorage(app);}
-function owner(){if(!auth?.currentUser)throw Error('กรุณาเข้าสู่ระบบ Google ก่อน');return auth.currentUser.uid;}
-export const login=()=>signInWithPopup(auth,new GoogleAuthProvider());
-export async function logout(){if(localStorage.getItem('x-money-push-'+owner()))await disablePush();await signOut(auth);}
+function owner(){if(!auth?.currentUser)throw Error('กรุณาเข้าสู่ระบบก่อน');return auth.currentUser.uid;}
+function requireAuth(){if(!configured)throw Error('ยังไม่ได้ตั้งค่า Firebase สำหรับระบบสมาชิก');return auth;}
+export const login=()=>signInWithPopup(requireAuth(),new GoogleAuthProvider());
+export const loginEmail=(email,password)=>signInWithEmailAndPassword(requireAuth(),email,password);
+export async function register(email,password,name){
+ if(password.length<8)throw Error('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+ if(!name.trim())throw Error('กรุณาระบุชื่อ');
+ const result=await createUserWithEmailAndPassword(requireAuth(),email,password);
+ let warning='';
+ try{await updateProfile(result.user,{displayName:name.trim()});}catch{warning='สร้างบัญชีแล้ว แต่บันทึกชื่อไม่สำเร็จ';}
+ try{await sendEmailVerification(result.user);}catch{warning+=' สร้างบัญชีแล้ว แต่ส่งอีเมลยืนยันไม่สำเร็จ กรุณากดส่งอีเมลยืนยันอีกครั้ง';}
+ return {user:result.user,warning:warning.trim()};
+}
+export const resetPassword=email=>sendPasswordResetEmail(requireAuth(),email);
+export const verifyEmail=()=>{owner();return sendEmailVerification(auth.currentUser);};
+export async function refreshUser(){owner();await reload(auth.currentUser);return auth.currentUser;}
+
+export async function logout(){try{if(auth?.currentUser&&localStorage.getItem('x-money-push-'+owner()))await disablePush();}finally{await signOut(requireAuth());}}
 export const watch=fn=>configured?onAuthStateChanged(auth,fn):fn(null);
 export const acceptRevision=n=>revision=n;
 export function listen(fn,error){return onSnapshot(doc(db,'users',owner(),'data','ledger'),snap=>fn(snap.exists()?{state:JSON.parse(snap.data().payload),revision:snap.data().revision}:null),error);}

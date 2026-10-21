@@ -1,6 +1,6 @@
 {
   "name": "x-money",
-  "version": "2.1.1",
+  "version": "2.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "check:hosting": "node scripts/preflight.mjs hosting",
     "check:full": "node scripts/preflight.mjs full",
     "deploy:hosting": "npm run check:hosting && npm test && npm run build && firebase deploy --only hosting",
-    "package": "python3 scripts/package.py"
+    "package": "python3 scripts/package.py",
+    "build:demo": "node scripts/build-demo.mjs"
   },
   "dependencies": {
     "firebase": "^12.0.0",

@@ -1,7 +1,8 @@
+import {firebaseEnv} from '../src/firebase-config.js';
 import {build} from 'esbuild';
 import {loadEnv} from 'vite';
 import {readdir,readFile,writeFile} from 'node:fs/promises';
-const env={...loadEnv('production',process.cwd(),''),...process.env};
+const env=firebaseEnv({...loadEnv('production',process.cwd(),''),...process.env});
 const config={apiKey:env.VITE_FIREBASE_API_KEY||'',authDomain:env.VITE_FIREBASE_AUTH_DOMAIN||'',projectId:env.VITE_FIREBASE_PROJECT_ID||'',appId:env.VITE_FIREBASE_APP_ID||'',messagingSenderId:env.VITE_FIREBASE_MESSAGING_SENDER_ID||''};
 const assets=['/index.html','/manifest.webmanifest','/icon.svg','/icon-192.png','/icon-512.png',...(await readdir('dist/assets')).map(n=>'/assets/'+n)];
 await build({entryPoints:['src/sw.js'],outfile:'dist/firebase-messaging-sw.js',bundle:true,minify:true,format:'iife',define:{__FIREBASE_CONFIG__:JSON.stringify(config),__CACHE_NAME__:JSON.stringify('x-money-'+Date.now()),__ASSETS__:JSON.stringify(assets)}});

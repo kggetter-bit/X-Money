@@ -1,6 +1,7 @@
+import {firebaseEnv} from '../src/firebase-config.js';
 import {loadEnv} from 'vite';
 import {existsSync} from 'node:fs';
-const env={...loadEnv('production',process.cwd(),''),...process.env};
+const env=firebaseEnv({...loadEnv('production',process.cwd(),''),...process.env});
 const mode=process.argv[2]||'hosting';
 if(!['hosting','full'].includes(mode))throw Error('Use hosting or full');
 const required=['VITE_FIREBASE_API_KEY','VITE_FIREBASE_AUTH_DOMAIN','VITE_FIREBASE_PROJECT_ID','VITE_FIREBASE_APP_ID'];

@@ -31,3 +31,13 @@ No real user financial data, credentials, GitHub repository or Firebase resource
 - Vite production build succeeded.
 - Approved demo DOM checks: add account/card, expense, transfers and same-account rejection passed.
 - GitHub Pages workflow and Firebase deployment have not been executed online.
+
+## Authentication 2.2.0
+Production build passed. Auth UI tested in JSDOM with mocked Firebase adapter: matching passwords, create/login/reset wiring, logout, clearing password fields, and disabling submission without config. No live Firebase account/email test yet.
+
+## Firebase config 2.2.1
+- Supplied public Web config included; empty CI variables do not erase defaults.
+- Application and demo production builds passed.
+- Auth UI regression checks passed with mocked adapter.
+- Live read-only Identity Toolkit project-config request returned HTTP 400 CONFIGURATION_NOT_FOUND on 2026-10-21. No user account created, no verification email sent, no deployment performed.
+- Analytics not enabled; measurementId is not needed for login.
