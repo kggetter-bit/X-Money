@@ -41,3 +41,6 @@ Production build passed. Auth UI tested in JSDOM with mocked Firebase adapter: m
 - Auth UI regression checks passed with mocked adapter.
 - Live read-only Identity Toolkit project-config request returned HTTP 400 CONFIGURATION_NOT_FOUND on 2026-10-21. No user account created, no verification email sent, no deployment performed.
 - Analytics not enabled; measurementId is not needed for login.
+
+## 2.3.0 — 2026-10-30
+28 frontend/domain tests passed. Offset UI flows passed with JSDOM. Vite production build passed. No live deployment or browser/device verification in this update.
